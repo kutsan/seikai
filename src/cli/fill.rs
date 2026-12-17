@@ -11,15 +11,22 @@ use crate::{runner, shells};
 
 const INPUT_LIMIT_BYTES: u64 = 64 * 1024 * 1024;
 
+pub fn is_in_pipeline() -> bool {
+	!io::stdin().is_terminal() || !io::stdout().is_terminal()
+}
+
 pub fn run() -> Result<Option<ExitStatus>> {
-	let piped_input = read_input(io::stdin().lock())?;
-	let pipeline =
-		Pipeline { input: &piped_input, is_output_on_terminal: io::stdout().is_terminal() };
+	let stdin = io::stdin();
+	let piped_input = if stdin.is_terminal() { None } else { Some(read_input(stdin.lock())?) };
+	let pipeline = Pipeline {
+		input: piped_input.as_deref(),
+		is_output_on_terminal: io::stdout().is_terminal(),
+	};
 	let handover = assistant::run(Opening::Fill(pipeline))?;
 
 	let Some(command) = handover.command else { return Ok(None) };
 
-	runner::run_on_input(&shells::user_shell(&process_env), &command, &piped_input)
+	runner::run_in_pipeline(&shells::user_shell(&process_env), &command, piped_input.as_deref())
 		.map(Some)
 		.context("couldn't run the command")
 }

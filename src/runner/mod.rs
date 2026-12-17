@@ -1,4 +1,4 @@
-mod on_input;
+mod in_pipeline;
 mod plain_text;
 
 use std::ffi::OsStr;
@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use rustix::process::{Pid, Signal};
 
-pub use self::on_input::run_on_input;
+pub use self::in_pipeline::run_in_pipeline;
 use self::plain_text::plain_text;
 use crate::agent::outcome::{Outcome, Status};
 

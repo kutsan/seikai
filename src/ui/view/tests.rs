@@ -141,18 +141,29 @@ fn tab_says_where_the_command_goes() {
 	assert!(input_box::idle_hints(&agent, Mode::Widget).contains(&"tab insert command"));
 	assert!(input_box::idle_hints(&agent, Mode::Pick).contains(&"tab print command"));
 	assert!(
-		input_box::idle_hints(&agent, Mode::Fill { input_bytes: 3 }).contains(&"tab run command")
+		input_box::idle_hints(&agent, Mode::Fill { input_bytes: Some(3) })
+			.contains(&"tab run command")
 	);
 }
 
 #[test]
 fn with_piped_input_the_placeholder_gives_its_size() {
-	let agent = Agent::new(Vec::new(), SuggestionUse::RunOnInput);
+	let agent = Agent::new(Vec::new(), SuggestionUse::RunInPipeline);
 	let input = Input::default();
-	let area = LiveArea { mode: Mode::Fill { input_bytes: 2_458 }, ..area(&agent, &input) };
+	let area = LiveArea { mode: Mode::Fill { input_bytes: Some(2_458) }, ..area(&agent, &input) };
 	let lines = plain(&live_frame(&area, 80, 24).lines).join("\n");
 
 	assert!(lines.contains("» Ask about the piped input (2.4 KB)"), "{lines}");
+}
+
+#[test]
+fn at_the_start_of_a_pipeline_the_placeholder_asks_for_a_command() {
+	let agent = Agent::new(Vec::new(), SuggestionUse::RunInPipeline);
+	let input = Input::default();
+	let area = LiveArea { mode: Mode::Fill { input_bytes: None }, ..area(&agent, &input) };
+	let lines = plain(&live_frame(&area, 80, 24).lines).join("\n");
+
+	assert!(lines.contains("» Ask for a command"), "{lines}");
 }
 
 #[test]
@@ -167,18 +178,18 @@ fn sizes_read_as_bytes_kilobytes_or_megabytes() {
 #[test]
 fn with_piped_input_tab_asks_to_run_the_command_on_it() {
 	let mut agent = replied(
-		Agent::new(Vec::new(), SuggestionUse::RunOnInput),
+		Agent::new(Vec::new(), SuggestionUse::RunInPipeline),
 		crate::agent::tools::SUGGEST_COMMAND,
 		"tr a-z A-Z",
 	);
 	agent.react_to(Event::Insert);
 
 	let input = Input::default();
-	let area = LiveArea { mode: Mode::Fill { input_bytes: 3 }, ..area(&agent, &input) };
+	let area = LiveArea { mode: Mode::Fill { input_bytes: Some(3) }, ..area(&agent, &input) };
 	let frame = live_frame(&area, 80, 24);
 	let lines = plain(&frame.lines).join("\n");
 
-	assert!(lines.contains("Run this command on the piped input?"), "{lines}");
+	assert!(lines.contains("Run this command in the pipeline?"), "{lines}");
 	assert!(lines.contains("$ tr a-z A-Z"), "{lines}");
 	assert!(lines.contains("y run ⋅ n don't run"), "{lines}");
 	assert!(frame.is_whole_command_shown);

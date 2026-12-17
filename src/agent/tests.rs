@@ -79,8 +79,8 @@ fn streamed_text(agent: &Agent) -> Option<&str> {
 	}
 }
 
-fn is_asking_to_run_on_input(agent: &Agent) -> bool {
-	matches!(agent.activity(), Activity::Asking { question: Question::RunOnInput, .. })
+fn is_asking_to_run_in_pipeline(agent: &Agent) -> bool {
+	matches!(agent.activity(), Activity::Asking { question: Question::RunInPipeline, .. })
 }
 
 fn runs_nothing(effects: &[Effect]) -> bool {
@@ -660,7 +660,7 @@ fn results_describe_how_a_command_ended() {
 }
 
 fn suggesting_for_piped_input(command: &str) -> Agent {
-	let mut agent = Agent::new(Vec::new(), SuggestionUse::RunOnInput);
+	let mut agent = Agent::new(Vec::new(), SuggestionUse::RunInPipeline);
 	let (request, _) = sent(&agent.react_to(Event::Submit("uppercase it".to_owned())));
 
 	agent.react_to(Event::Replied { request, reply: reply("", vec![suggest("c1", command)]) });
@@ -672,7 +672,7 @@ fn with_piped_input_tab_asks_before_handing_the_command_over() {
 	let mut agent = suggesting_for_piped_input("tr a-z A-Z");
 
 	assert_eq!(agent.react_to(Event::Insert), []);
-	assert!(is_asking_to_run_on_input(&agent));
+	assert!(is_asking_to_run_in_pipeline(&agent));
 	assert_eq!(asked_command(&agent), Some("tr a-z A-Z"));
 
 	assert_eq!(agent.react_to(Event::Approve), [Effect::Exit(Some("tr a-z A-Z".to_owned()))]);
@@ -687,7 +687,7 @@ fn with_piped_input_no_goes_back_to_the_conversation() {
 
 		assert_eq!(agent.react_to(answer), []);
 		assert!(is_idle(&agent));
-		assert!(!is_asking_to_run_on_input(&agent));
+		assert!(!is_asking_to_run_in_pipeline(&agent));
 		assert_eq!(
 			agent.suggestion().map(|suggestion| suggestion.command.as_str()),
 			Some("tr a-z A-Z")
@@ -709,5 +709,5 @@ fn without_piped_input_no_suggestion_awaits_approval() {
 
 	agent.react_to(Event::Replied { request, reply: reply("", vec![suggest("c1", "ls")]) });
 	agent.react_to(Event::Insert);
-	assert!(!is_asking_to_run_on_input(&agent));
+	assert!(!is_asking_to_run_in_pipeline(&agent));
 }

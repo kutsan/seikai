@@ -37,9 +37,9 @@ pub fn run(opening: Opening<'_>) -> Result<Handover> {
 		}
 		Opening::Pick => (Mode::Pick, None, SuggestionUse::HandOver, OpenedConversation::default()),
 		Opening::Fill(pipeline) => (
-			Mode::Fill { input_bytes: pipeline.input.len() },
+			Mode::Fill { input_bytes: pipeline.input.map(<[u8]>::len) },
 			Some(pipeline),
-			SuggestionUse::RunOnInput,
+			SuggestionUse::RunInPipeline,
 			OpenedConversation::default(),
 		),
 	};

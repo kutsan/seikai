@@ -29,8 +29,8 @@ impl fmt::Display for UsageError {
 pub fn usage() -> String {
 	format!(
 		"Usage:
-  {APP_NAME}                        Ask for a command; Tab prints it and closes, as fzf prints a pick
-  … | {APP_NAME} | …                Ask for the command to fill in; Tab asks, and y runs it on the input
+  {APP_NAME}                        Ask for a command; Tab prints it and closes
+  [… |] {APP_NAME} [| …]            Ask for a command to fill its place in a pipeline; Tab asks, and y runs it
   {APP_NAME} init <zsh|bash|fish>   Print the shell widget, {APP_NAME}-widget, to bind to a key
   {APP_NAME} widget                 Open the assistant for the shell widget, which runs this
   {APP_NAME} --help | --version"

@@ -141,20 +141,20 @@ fn a_look_around_command_runs_after_y_and_its_output_goes_back() {
 #[test]
 fn in_a_pipeline_only_a_deliberate_y_runs_the_command() {
 	let session = session(
-		Mode::Fill { input_bytes: 13 },
-		Agent::new(Vec::new(), SuggestionUse::RunOnInput),
+		Mode::Fill { input_bytes: Some(13) },
+		Agent::new(Vec::new(), SuggestionUse::RunInPipeline),
 		vec![tool_reply(tools::SUGGEST_COMMAND, "tr a-z A-Z")],
 		&[
 			Type("make it upper case"),
 			Press(KeyCode::Enter),
 			WaitFor("$ tr a-z A-Z"),
 			Press(KeyCode::Tab),
-			WaitFor("Run this command on the piped input?"),
+			WaitFor("Run this command in the pipeline?"),
 			Press(KeyCode::Char('y')),
 			Press(KeyCode::Esc),
 			WaitFor("tab run command"),
 			Press(KeyCode::Tab),
-			WaitFor("Run this command on the piped input?"),
+			WaitFor("Run this command in the pipeline?"),
 			Pause(PAST_THE_APPROVAL_PAUSE),
 			Press(KeyCode::Char('y')),
 		],

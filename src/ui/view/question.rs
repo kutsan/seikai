@@ -11,7 +11,7 @@ pub struct QuestionLines {
 pub fn lines(proposal: &Proposal, question: Question, width: usize, rows: usize) -> QuestionLines {
 	let title = match question {
 		Question::LookAround => "Run this command to look around?",
-		Question::RunOnInput => "Run this command on the piped input?",
+		Question::RunInPipeline => "Run this command in the pipeline?",
 	};
 	let mut lines = indented_lines(&[span(title, Tone::Bold)], width, INDENT);
 	let command = command_lines(proposal, width);

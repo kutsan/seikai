@@ -29,7 +29,7 @@ pub enum Colors {
 pub enum Mode {
 	Widget,
 	Pick,
-	Fill { input_bytes: usize },
+	Fill { input_bytes: Option<usize> },
 }
 
 #[derive(Debug)]

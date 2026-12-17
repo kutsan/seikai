@@ -10,7 +10,7 @@ mod store;
 mod ui;
 
 use std::fmt::Display;
-use std::io::{self, IsTerminal as _, Write as _};
+use std::io::{self, Write as _};
 use std::os::unix::process::ExitStatusExt as _;
 use std::process::{ExitCode, ExitStatus};
 
@@ -50,7 +50,7 @@ fn run(command: Command) -> Result<ExitCode> {
 		Command::Help => write_stdout(&format!("{}\n", cli::usage()))?,
 		Command::Version => write_stdout(&format!("{APP_NAME} {}\n", env!("CARGO_PKG_VERSION")))?,
 		Command::Init(shell) => write_stdout(&cli::init::script(shell)?)?,
-		Command::Pick if !io::stdin().is_terminal() => {
+		Command::Pick if cli::fill::is_in_pipeline() => {
 			let Some(status) = cli::fill::run()? else {
 				return Ok(ExitCode::from(NOTHING_PICKED_STATUS));
 			};

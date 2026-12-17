@@ -40,7 +40,7 @@ pub struct Agent {
 pub enum SuggestionUse {
 	#[default]
 	HandOver,
-	RunOnInput,
+	RunInPipeline,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -54,7 +54,7 @@ pub enum Activity<'a> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Question {
 	LookAround,
-	RunOnInput,
+	RunInPipeline,
 }
 
 #[derive(Debug, Default)]
@@ -165,7 +165,7 @@ impl Agent {
 				Activity::Asking { proposal, question: Question::LookAround }
 			}
 			Phase::AwaitingSuggestionApproval(proposal) => {
-				Activity::Asking { proposal, question: Question::RunOnInput }
+				Activity::Asking { proposal, question: Question::RunInPipeline }
 			}
 			Phase::RunningCommand { proposal, .. } => Activity::Running(proposal),
 		}
@@ -439,7 +439,7 @@ impl Agent {
 		let Some(suggestion) = self.suggestion.clone() else { return Phase::Idle };
 
 		match self.suggestion_use {
-			SuggestionUse::RunOnInput => Phase::AwaitingSuggestionApproval(suggestion),
+			SuggestionUse::RunInPipeline => Phase::AwaitingSuggestionApproval(suggestion),
 			SuggestionUse::HandOver => self.hand_over(suggestion, effects),
 		}
 	}

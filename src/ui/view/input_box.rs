@@ -35,10 +35,12 @@ pub fn lines(
 ) -> (Vec<Line>, (usize, usize)) {
 	let placeholder = match mode {
 		_ if !agent.messages().is_empty() => "Ask a follow-up".to_owned(),
-		Mode::Fill { input_bytes } => {
+		Mode::Fill { input_bytes: Some(input_bytes) } => {
 			format!("Ask about the piped input ({})", readable_size(input_bytes))
 		}
-		Mode::Widget | Mode::Pick => "Ask for a command".to_owned(),
+		Mode::Widget | Mode::Pick | Mode::Fill { input_bytes: None } => {
+			"Ask for a command".to_owned()
+		}
 	};
 
 	let (mut lines, cursor) = input_lines(input, &placeholder, width);
