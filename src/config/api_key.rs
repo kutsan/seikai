@@ -229,10 +229,10 @@ mod tests {
 	#[test]
 	fn a_relative_program_is_next_to_the_settings() {
 		let config_dir = tempfile::tempdir().unwrap();
-		std::os::unix::fs::symlink("/bin/sh", config_dir.path().join("key-shell")).unwrap();
+		std::os::unix::fs::symlink("/bin/sh", config_dir.path().join("sh")).unwrap();
 
 		let key = fetch_within(
-			&words(&["./key-shell", "-c", "echo sk-from-program"]),
+			&words(&["./sh", "-c", "echo sk-from-program"]),
 			None,
 			config_dir.path(),
 			Duration::from_secs(5),
