@@ -32,7 +32,6 @@
               ./Cargo.toml
               ./clippy.toml
               ./deny.toml
-              ./README.md
               ./src
               ./tests
             ];

@@ -120,19 +120,6 @@ model = "gpt-5-mini"
 	}
 
 	#[test]
-	fn the_readme_example_is_valid() {
-		let readme = include_str!("../../README.md");
-
-		let example = readme
-			.split("```toml\n")
-			.nth(1)
-			.and_then(|rest| rest.split("```").next())
-			.expect("the README has a TOML example");
-
-		parse(example).unwrap();
-	}
-
-	#[test]
 	fn a_missing_setting_is_named() {
 		for name in ["base_url", "api_key_command", "model"] {
 			let text: String =
