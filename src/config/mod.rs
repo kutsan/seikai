@@ -34,11 +34,9 @@ pub fn load(config_dir: &Path) -> Result<Settings> {
 
 	let text = match std::fs::read_to_string(&path) {
 		Ok(text) => text,
-		Err(err) if err.kind() == io::ErrorKind::NotFound => bail!(
-			"no settings file at {}; create it with a [provider] table holding `base_url`, \
-			 `api_key_command` and `model` (see the README)",
-			path.display()
-		),
+		Err(err) if err.kind() == io::ErrorKind::NotFound => {
+			bail!("no settings file at {}", path.display())
+		}
 		Err(err) => {
 			return Err(err)
 				.with_context(|| format!("couldn't read settings file at {}", path.display()));
@@ -60,19 +58,13 @@ pub fn parse(text: &str) -> Result<Settings> {
 	let base_url = required_setting("provider.base_url", provider.base_url)?;
 
 	if !(base_url.starts_with("http://") || base_url.starts_with("https://")) {
-		bail!(
-			"`provider.base_url` must start with http:// or https://, e.g. \
-			 \"https://api.openai.com/v1\""
-		);
+		bail!("`provider.base_url` must start with http:// or https://");
 	}
 
 	let api_key_command = provider.api_key_command.unwrap_or_default();
 
 	if api_key_command.first().is_none_or(|program| program.trim().is_empty()) {
-		bail!(
-			"`provider.api_key_command` must name the command that prints your API key, e.g. \
-			 [\"pass\", \"show\", \"openai\"]"
-		);
+		bail!("`provider.api_key_command` must name the command that prints your API key");
 	}
 
 	let model = required_setting("provider.model", provider.model)?;
