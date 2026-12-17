@@ -1,0 +1,65 @@
+[package]
+name = "seikai"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Turn plain language into shell commands interactively or in a pipeline with your own AI API key"
+repository = "https://github.com/kutsan/seikai"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+crossterm = { version = "0.29.0", default-features = false, features = ["bracketed-paste", "events", "use-dev-tty"] }
+getrandom = "0.4.4"
+jiff = "1.1.1"
+log = { version = "0.4.35", features = ["std"] }
+rustix = { version = "1.1.6", features = ["process"] }
+rustls = "0.23.49"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+toml = "1.2.3"
+unicode-segmentation = "1.14.0"
+unicode-width = "0.2.3"
+ureq = { version = "3.6.0", default-features = false, features = ["platform-verifier", "rustls-no-provider"] }
+vte = "0.15.0"
+
+[dev-dependencies]
+rustix = { version = "1.1.6", features = ["time"] }
+tempfile = "3.27.0"
+
+[lints.rust]
+rust_2018_idioms = { level = "warn", priority = -1 }
+unsafe_code = "forbid"
+unused_qualifications = "warn"
+
+[lints.clippy]
+dbg_macro = "deny"
+expect_used = "deny"
+float_cmp_const = "warn"
+indexing_slicing = "deny"
+lossy_float_literal = "warn"
+mem_forget = "deny"
+missing_const_for_fn = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+nursery = { level = "warn", priority = -1 }
+option_if_let_else = "allow"
+panic = "deny"
+pedantic = { level = "warn", priority = -1 }
+print_stderr = "deny"
+print_stdout = "deny"
+rc_mutex = "warn"
+redundant_pub_crate = "allow"
+self_named_module_files = "warn"
+string_slice = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+unwrap_used = "deny"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1

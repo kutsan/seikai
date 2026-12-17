@@ -1,0 +1,12 @@
+allow-dbg-in-tests = true
+allow-expect-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+allow-unwrap-in-tests = true
+disallowed-methods = [
+  { path = "std::process::exit", reason = "skips destructors, so the terminal is never restored; return ExitCode from main" },
+  { path = "std::time::Duration::from_secs_f32", reason = "panics on bad input; use try_from_secs_f32" },
+  { path = "std::time::Duration::from_secs_f64", reason = "panics on bad input; use try_from_secs_f64" },
+  { path = "std::time::Duration::new", reason = "panics on overflow; use from_secs or from_millis" },
+]

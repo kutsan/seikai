@@ -1,0 +1,4 @@
+schemaVersion: "1"
+
+kits:
+  - docker.io/matthisk/nix-direnv-kit:0.2.0

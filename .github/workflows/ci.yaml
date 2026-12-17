@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - 'main'
+  pull_request:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluation:
+    name: Flake Evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
+        with:
+          diagnostic-endpoint: ''
+
+      - name: Flake Evaluation
+        run: nix flake check --no-build --all-systems
+
+  list-checks:
+    name: List Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      check-names: ${{ steps.list-checks.outputs.check-names }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
+        with:
+          diagnostic-endpoint: ''
+
+      - name: List Checks
+        id: list-checks
+        run: |
+          system="$(nix config show system)" &&
+            check_names="$(nix eval --json ".#checks.$system" --apply builtins.attrNames)" &&
+            printf 'check-names=%s\n' "$check_names" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: ${{ matrix.check }}
+    needs: list-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        check: ${{ fromJSON(needs.list-checks.outputs.check-names) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
+        with:
+          diagnostic-endpoint: ''
+
+      - name: Build Check
+        env:
+          CHECK_NAME: ${{ matrix.check }}
+        run: |
+          system="$(nix config show system)" &&
+            nix build ".#checks.$system.$CHECK_NAME" --print-build-logs

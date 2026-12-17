@@ -1,0 +1,11 @@
+# Cargo
+/target/
+
+# Nix
+/result*
+
+# direnv
+.direnv/
+
+# Operating System Files
+.DS_Store

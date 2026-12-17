@@ -1,0 +1,4 @@
+data: {"choices":[{"delta":{"role":"assistant","tool_calls":[{"extra_content":{"google":{"thought_signature":"CiQBVKhc7mO1sQ=="}},"function":{"arguments":"{\"command\":\"git status --short\",\"description\":\"See which files changed\"}","name":"look_around"},"id":"function-call-1","type":"function"}]},"finish_reason":"tool_calls","index":0}],"created":1765900000,"id":"abc","model":"gemini-3-flash","object":"chat.completion.chunk"}
+
+data: [DONE]
+
